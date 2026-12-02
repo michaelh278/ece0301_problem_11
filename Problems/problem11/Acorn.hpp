@@ -16,7 +16,10 @@ TODO (Milestone 2, Step 2a of the problem statement)
 class Acorn : public Agent
 {
 private:
-  // TODO: your private members
+  static const Direction GROW_DIRS[4]; // Sequence of growth directions
+  
+  int energy; // How much energy the acorn has
+  int next_move; // Index of the next direction the acorn will grow into
 
 public:
   static const int PHOTO_ENERGY;

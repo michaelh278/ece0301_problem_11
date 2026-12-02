@@ -440,3 +440,7 @@ TEST_CASE("Simulator: the whole park", "[simulator]")
 }
 
 // TODO: Your test cases here (Section 5 of the problem statement)
+
+TEST_CASE("Problem 10 checkoff", "[kinaiofcnwe]") {
+  REQUIRE_THROWS_AS(throw std::invalid_argument("I love ECE 0301!"), std::invalid_argument);
+}

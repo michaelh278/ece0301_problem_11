@@ -135,7 +135,69 @@ void Simulator::update_squirrel(Location loc)
 
 void Simulator::update_fox(Location loc)
 {
-  // TODO
+  // Same as update_squirrel, but with all references to Squirrel replaced
+  // with Fox and all references to Acorn replaced with Squirrel
+  
+  // Foxes being blocked by acorns automatically works because it checks
+  // whether the cell is empty with a special case for squirrels
+  
+  // Get squirrel at location
+  Agent *fox = simgrid.get_cell(loc);
+  
+  // Do flowchart from Canvas
+  // Check if it can't act
+  if(!fox->can_act()) {
+    // DIE
+    remove(loc);
+    // End update
+    return;
+  }
+  
+  // If it can act...
+  Location move_space = loc_from_direction(loc, fox->action());
+  // If move space not empty
+  int dirs_checked = 0;
+  while(get_type(move_space) != NONE) {
+    // If squirrel on space
+    if(get_type(move_space) == SQUL) {
+      Agent *sql = simgrid.get_cell(move_space);
+      int sql_energy = sql->get_energy();
+      
+      // Move and eat squirrel
+      remove(move_space);
+      simgrid.move(loc, move_space);
+      fox->energize(sql_energy);
+      
+      // Pay move energy, update move direction
+      fox->act();
+      
+      // End update
+      return;
+    }
+    
+    dirs_checked++;
+    
+    // If all directions checked
+    if(dirs_checked >= Fox::MOVES) {
+      // Pay move energy, update move direction
+      fox->act();
+      // End update
+      return;
+    }
+    
+    // Update move direction
+    move_space = loc_from_direction(loc, fox->next_action());
+  }
+
+  // If move space empty...
+  // Move
+  simgrid.move(loc, move_space);
+  
+  // Pay move energy, update move direction
+  fox->act();
+  
+  // End update
+  return;
 }
 
 // Public methods.

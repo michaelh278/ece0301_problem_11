@@ -1,55 +1,64 @@
+#include <cmath>
+
 #include "Fox.hpp"
 
 const int Fox::MOVES = 4;
 const int Fox::MOVE_ENERGY = 7;
+const Direction Fox::MOVE_DIRS[4] = {UP, UP, UP, LEFT};
 
-Fox::Fox()
-{
-  // TODO
-}
+// Methods: you get the idea
+// See Squirrel.cpp for more intelligent comments
 
-Fox::Fox(int e)
-{
-  // TODO
-}
+Fox::Fox() : Fox(7*MOVE_ENERGY) {}
+
+Fox::Fox(int e) : energy(e), next_move(0) {}
 
 AgentType Fox::get_type() const
 {
-  // TODO
-  return NONE;
+  return FOX;
 }
 
 int Fox::get_energy() const
 {
-  // TODO
-  return 0;
+  return energy;
 }
 
 void Fox::energize(int e)
 {
-  // TODO
+  energy += e;
 }
 
 Direction Fox::action() const
 {
-  // TODO
-  return RIGHT;
+  return MOVE_DIRS[next_move];
 }
 
 Direction Fox::next_action()
 {
-  // TODO
-  return RIGHT;
+  // Steps the fox's move direction
+  next_move++;
+  // Make sure the sequence repeats
+  next_move %= MOVES;
+  // Return value at new index
+  return action();
 }
 
 bool Fox::can_act() const
 {
-  // TODO
-  return false;
+  return energy > 0;
 }
 
 bool Fox::act()
 {
-  // TODO
+  // If can move
+  if(can_act()) {
+    // Reduce energy
+    energy = std::max(energy - MOVE_ENERGY, 0);
+    // Update movement direction
+    next_action();
+    // Succeed
+    return true;
+  }
+  // If not, fail
   return false;
 }

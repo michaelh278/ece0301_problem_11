@@ -33,7 +33,7 @@ void Squirrel::energize(int e)
 Direction Squirrel::action() const
 {
   // Returns the direction at the next move index
-    return MOVE_DIRS[next_move];
+  return MOVE_DIRS[next_move];
 }
 
 Direction Squirrel::next_action()

@@ -16,7 +16,10 @@ TODO (Milestone 4 of the problem statement)
 class Fox : public Agent
 {
 private:
-  // TODO: your private members
+  static const Direction MOVE_DIRS[4]; // Sequence of move directions
+  
+  int energy; // How much energy the fox has
+  int next_move; // Index of direction the fox will move next
 
 public:
   static const int MOVES;

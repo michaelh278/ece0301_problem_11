@@ -16,7 +16,10 @@ TODO (Milestone 3, Step 3a of the problem statement)
 class Squirrel : public Agent
 {
 private:
-  // TODO: your private members
+  static const Direction MOVE_DIRS[2]; // Sequence of move directions
+  
+  int energy; // How much energy the squirrel has
+  int next_move; // Index of direction the squirrel will move next
 
 public:
   static const int MOVES;

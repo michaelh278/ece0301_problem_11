@@ -2,54 +2,65 @@
 
 const int Squirrel::MOVES = 2;
 const int Squirrel::MOVE_ENERGY = 5;
+const Direction Squirrel::MOVE_DIRS[2] = {UP, LEFT};
 
-Squirrel::Squirrel()
-{
-  // TODO
-}
+// Set energy to 4 * MOVE_ENERGY
+Squirrel::Squirrel() : energy(4*MOVE_ENERGY) {}
 
-Squirrel::Squirrel(int e)
-{
-  // TODO
-}
+// Set energy to provided
+Squirrel::Squirrel(int e) : energy(e) {}
 
+// Squirrel
 AgentType Squirrel::get_type() const
 {
-  // TODO
-  return NONE;
+  return SQUL;
 }
 
 int Squirrel::get_energy() const
 {
-  // TODO
-  return 0;
+  // Current energy
+  return energy;
 }
 
 void Squirrel::energize(int e)
 {
-  // TODO
+  // Add e to energy
+  energy += e;
 }
 
 Direction Squirrel::action() const
 {
-  // TODO
-  return RIGHT;
+  // Returns the direction at the next move index
+    return MOVE_DIRS[next_move];
 }
 
 Direction Squirrel::next_action()
 {
-  // TODO
-  return RIGHT;
+  // Steps the squirrel's move direction
+  next_move++;
+  // Make sure the sequence repeats
+  next_move %= MOVES;
+  // Return value at new index
+  return action();
 }
 
 bool Squirrel::can_act() const
 {
-  // TODO
-  return false;
+  // Can move if positive energy
+  return energy > 0;
 }
 
 bool Squirrel::act()
 {
-  // TODO
+  // If can move
+  if(can_act()) {
+    // Reduce energy
+    energy -= MOVE_ENERGY;
+    // Update movement direction
+    next_action();
+    // Succeed
+    return true;
+  }
+  // If not, fail
   return false;
 }

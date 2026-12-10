@@ -74,7 +74,63 @@ void Simulator::update_acorn(Location loc)
 
 void Simulator::update_squirrel(Location loc)
 {
-  // TODO
+  // Get squirrel at location
+  Agent *sql = simgrid.get_cell(loc);
+  
+  // Do flowchart from Canvas
+  // Check if it can't act
+  if(!sql->can_act()) {
+    // DIE
+    remove(loc);
+    // End update
+    return;
+  }
+  
+  // If it can act...
+  Location move_space = loc_from_direction(loc, sql->action());
+  // If move space not empty
+  int dirs_checked = 0;
+  while(get_type(move_space) != NONE) {
+    // If acorn on space
+    if(get_type(move_space) == ACORN) {
+      Agent *acn = simgrid.get_cell(move_space);
+      int acn_energy = acn->get_energy();
+      
+      // Move and eat acorn
+      remove(move_space);
+      simgrid.move(loc, move_space);
+      sql->energize(acn_energy);
+      
+      // Pay move energy, update move direction
+      sql->act();
+      
+      // End update
+      return;
+    }
+    
+    dirs_checked++;
+    
+    // If all directions checked
+    if(dirs_checked >= Squirrel::MOVES) {
+      // Pay move energy, update move direction
+      sql->act();
+      // End update
+      return;
+    }
+    
+    // Update move direction
+    move_space = loc_from_direction(loc, sql->next_action());
+  }
+
+  // If move space empty...
+  // Move
+  simgrid.move(loc, move_space);
+  
+  // Pay move energy, update move direction
+  sql->act();
+  
+  // End update
+  return;
 }
 
 void Simulator::update_fox(Location loc)

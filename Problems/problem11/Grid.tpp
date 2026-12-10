@@ -51,7 +51,7 @@ T *Grid<T>::get_cell(Location loc) const
 {
   if (loc.row < 0 || loc.col < 0 || loc.row >= size || loc.col >= size)
   {
-    throw std::out_of_range("Grid index out of bounds");
+    throw std::out_of_range("Grid index out of bounds (get_cell)");
   }
   return data[loc.row * size + loc.col];
 }
@@ -61,7 +61,7 @@ void Grid<T>::set_cell(Location loc, T *val)
 {
   if (loc.row < 0 || loc.col < 0 || loc.row >= size || loc.col >= size)
   {
-    throw std::out_of_range("Grid index out of bounds");
+    throw std::out_of_range("Grid index out of bounds (set_cell)");
   }
   int index = loc.row * size + loc.col;
   delete data[index];
@@ -74,7 +74,7 @@ bool Grid<T>::move(Location from, Location to)
   if (from.row < 0 || from.col < 0 || from.row >= size || from.col >= size ||
       to.row < 0 || to.col < 0 || to.row >= size || to.col >= size)
   {
-    throw std::out_of_range("Grid index out of bounds");
+    throw std::out_of_range("Grid index out of bounds (move)");
   }
   if (get_cell(to) != nullptr)
   {

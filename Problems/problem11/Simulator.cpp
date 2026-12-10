@@ -51,7 +51,8 @@ void Simulator::update_acorn(Location loc)
   Location growth_space = loc_from_direction(loc, acn->action());
   // If growth space not empty
   int dirs_checked = 0;
-  while(get_type(growth_space) != NONE) {
+  int grid_size = size();
+  while((growth_space.row < 0 || growth_space.col < 0 || growth_space.row >= grid_size || growth_space.col >= grid_size) || get_type(growth_space) != NONE) {
     dirs_checked++;
     
     // If all directions checked, end
@@ -90,9 +91,10 @@ void Simulator::update_squirrel(Location loc)
   Location move_space = loc_from_direction(loc, sql->action());
   // If move space not empty
   int dirs_checked = 0;
-  while(get_type(move_space) != NONE) {
+  int grid_size = size();
+  while((move_space.row < 0 || move_space.col < 0 || move_space.row >= grid_size || move_space.col >= grid_size) || get_type(move_space) != NONE) {
     // If acorn on space
-    if(get_type(move_space) == ACORN) {
+    if(!(move_space.row < 0 || move_space.col < 0 || move_space.row >= grid_size || move_space.col >= grid_size) && get_type(move_space) == ACORN) {
       Agent *acn = simgrid.get_cell(move_space);
       int acn_energy = acn->get_energy();
       
@@ -157,9 +159,10 @@ void Simulator::update_fox(Location loc)
   Location move_space = loc_from_direction(loc, fox->action());
   // If move space not empty
   int dirs_checked = 0;
-  while(get_type(move_space) != NONE) {
+  int grid_size = size();
+  while((move_space.row < 0 || move_space.col < 0 || move_space.row >= grid_size || move_space.col >= grid_size) || get_type(move_space) != NONE) {
     // If squirrel on space
-    if(get_type(move_space) == SQUL) {
+    if(!(move_space.row < 0 || move_space.col < 0 || move_space.row >= grid_size || move_space.col >= grid_size) && get_type(move_space) == SQUL) {
       Agent *sql = simgrid.get_cell(move_space);
       int sql_energy = sql->get_energy();
       

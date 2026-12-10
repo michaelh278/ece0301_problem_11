@@ -2,6 +2,7 @@
 #include "catch.hpp"
 
 #include <stdexcept>
+#include <string>
 
 #include "Agent.hpp"
 #include "Acorn.hpp"
@@ -415,7 +416,48 @@ TEST_CASE("Simulator: Fox animation (add your own REQUIRE statements)", "[simula
   REQUIRE(si.set(Location{4, 2}, FOX));
   REQUIRE(si.set(Location{3, 3}, SQUL));
   REQUIRE(si.set(Location{1, 2}, ACORN));
-  si.export_animation("fox_animation", 7, 90); // 7 steps, exported as a gif; compare with the statement
+  si.export_animation("fox_animation", 11, 90); // 7 steps, exported as a gif; compare with the statement
+  
+  Simulator si2(5);
+  REQUIRE(si2.set(Location{4, 2}, FOX));
+  REQUIRE(si2.set(Location{3, 3}, SQUL));
+  REQUIRE(si2.set(Location{1, 2}, ACORN));
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{4, 2}) == NONE);
+  REQUIRE(si2.get_type(Location{3, 2}) == FOX); // Fox moved up
+  REQUIRE(si2.get_type(Location{3, 3}) == NONE);
+  REQUIRE(si2.get_type(Location{2, 3}) == SQUL); // Squirrel moved up
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{3, 2}) == NONE);
+  REQUIRE(si2.get_type(Location{2, 2}) == FOX); // Fox moved up
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{2, 2}) == NONE);
+  REQUIRE(si2.get_type(Location{2, 1}) == FOX); // Fox moved left
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{2, 1}) == NONE);
+  REQUIRE(si2.get_type(Location{2, 0}) == FOX); // Fox moved left
+  REQUIRE(si2.get_type(Location{1, 1}) == ACORN); // Acorn grew
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{2, 0}) == NONE);
+  REQUIRE(si2.get_type(Location{1, 0}) == FOX); // Fox moved up
+  
+  si2.update();
+  REQUIRE(si2.get_type(Location{1, 0}) == NONE);
+  REQUIRE(si2.get_type(Location{0, 0}) == FOX); // Fox moved up
+  
+  si2.update();
+  si2.update();
+  si2.update();
+  si2.update();
+  si2.update();
+  si2.update();
+  si2.update();
+  REQUIRE(si2.done()); // Fox died
 }
 
 // The whole park from the top of the problem statement.
@@ -439,8 +481,177 @@ TEST_CASE("Simulator: the whole park", "[simulator]")
   si.export_animation("my_park", 18, 45);
 }
 
-// TODO: Your test cases here (Section 5 of the problem statement)
+// Your test cases here (Section 5 of the problem statement)
 
-TEST_CASE("Problem 10 checkoff", "[kinaiofcnwe]") {
+TEST_CASE("Problem 10 checkoff", "[bonus]") {
   REQUIRE_THROWS_AS(throw std::invalid_argument("I love ECE 0301!"), std::invalid_argument);
 }
+
+TEST_CASE("Acorn class on its own", "[agent]") {
+  Acorn acn1; // Default constructor
+  Acorn acn2(1000); // Constructor with arg
+  
+  REQUIRE(acn1.get_energy() == Acorn::PHOTO_ENERGY);
+  REQUIRE(acn2.get_energy() == 1000);
+  
+  acn1.energize(0); // Adds PHOTO_ENERGY + 0
+  REQUIRE(acn1.get_energy() == 2 * Acorn::PHOTO_ENERGY);
+  
+  // Test movement sequence of acorn
+  REQUIRE(acn1.action() == LEFT); // these method names are still way too confusing
+  acn1.next_action();
+  REQUIRE(acn1.action() == UP);
+  acn1.next_action();
+  REQUIRE(acn1.action() == RIGHT);
+  acn1.next_action();
+  REQUIRE(acn1.action() == DOWN);
+  acn1.next_action();
+  REQUIRE(acn1.action() == LEFT);
+}
+
+TEST_CASE("Squirrel class on its own", "[agent]") {
+  Squirrel sql1; // Default constructor
+  Squirrel sql2(1000); // Constructor with arg
+  
+  REQUIRE(sql1.get_energy() == 4 * Squirrel::MOVE_ENERGY);
+  REQUIRE(sql2.get_energy() == 1000);
+  
+  sql1.energize(10); // Adds 10
+  REQUIRE(sql1.get_energy() == 10 + 4 * Squirrel::MOVE_ENERGY);
+  
+  // Test movement sequence of squirrel
+  REQUIRE(sql1.action() == UP);
+  sql1.next_action();
+  REQUIRE(sql1.action() == LEFT);
+  sql1.next_action();
+  REQUIRE(sql1.action() == UP);
+}
+
+TEST_CASE("Fox class on its own", "[agent]") {
+  Fox fox1; // Default constructor
+  Fox fox2(1000); // Constructor with arg
+  
+  REQUIRE(fox1.get_energy() == 7 * Fox::MOVE_ENERGY);
+  REQUIRE(fox2.get_energy() == 1000);
+  
+  fox1.energize(10); // Adds 10
+  REQUIRE(fox1.get_energy() == 10 + 7 * Fox::MOVE_ENERGY);
+  
+  // Test movement sequence of fox
+  REQUIRE(fox1.action() == UP);
+  fox1.next_action();
+  REQUIRE(fox1.action() == UP);
+  fox1.next_action();
+  REQUIRE(fox1.action() == UP);
+  fox1.next_action();
+  REQUIRE(fox1.action() == LEFT);
+  fox1.next_action();
+  REQUIRE(fox1.action() == UP);
+}
+
+TEST_CASE("Grid class on its own", "[grid]") {
+  Grid<std::string> g1; // Default constructor
+  Grid<std::string> g2(20); // Constructor with arg
+  
+  REQUIRE(g1.get_size() == Grid<std::string>::DEFAULT_SIZE);
+  REQUIRE(g2.get_size() == 20);
+  
+  // All values should be initialized to nullptr
+  for(int i = 0; i < Grid<std::string>::DEFAULT_SIZE; i++) {
+    for(int j = 0; j < Grid<std::string>::DEFAULT_SIZE; j++) {
+      Location loc = {i, j};
+      std::string *valptr = g1.get_cell(loc);
+      REQUIRE(valptr == nullptr);
+    }
+  }
+  
+  // Set cell to certain value
+  Location loc = {5, 6};
+  std::string *val = new std::string("boink");
+  g1.set_cell(loc, val);
+  REQUIRE(g1.get_cell(loc) == val);
+  REQUIRE(*g1.get_cell(loc) == "boink");
+  
+  // Invalid construction
+  REQUIRE_THROWS_AS(Grid<std::string>(-1), std::invalid_argument);
+  
+  // Bounds checking
+  Location inv1 = {-1, 0};
+  Location inv2 = {0, -1};
+  Location inv3 = {Grid<std::string>::DEFAULT_SIZE, 0};
+  Location inv4 = {0, Grid<std::string>::DEFAULT_SIZE};
+  REQUIRE_THROWS_AS(g1.get_cell(inv1), std::out_of_range);
+  REQUIRE_THROWS_AS(g1.get_cell(inv2), std::out_of_range);
+  REQUIRE_THROWS_AS(g1.get_cell(inv3), std::out_of_range);
+  REQUIRE_THROWS_AS(g1.get_cell(inv4), std::out_of_range);
+}
+
+TEST_CASE("'Predict first, then check' simulations", "[simulator]") {
+  // First scenario in Milestone 2
+  Simulator acorns1(3);
+  REQUIRE(acorns1.set(Location{0, 1}, ACORN));
+  REQUIRE(acorns1.set(Location{0, 2}, ACORN));
+  acorns1.energize(Location{0, 2}, 10); // Adds 10 + 5 to top right acorn, making 20
+  acorns1.update();
+  REQUIRE(acorns1.get_type(Location{1, 2}) == ACORN); // New acorn has grown
+  
+  // Second scenario in Milestone 2
+  Simulator acorns2(3);
+  REQUIRE(acorns2.set(Location{1, 1}, ACORN));
+  acorns2.energize(Location{1, 1}, 80);
+  acorns2.update();
+  REQUIRE(acorns2.get_type(Location{1, 0}) == ACORN);
+  acorns2.update();
+  REQUIRE(acorns2.get_type(Location{0, 1}) == ACORN);
+  acorns2.update();
+  REQUIRE(acorns2.get_type(Location{1, 2}) == ACORN);
+  acorns2.update();
+  REQUIRE(acorns2.get_type(Location{2, 1}) == ACORN);
+  
+  // First scenario in Milestone 3
+  Simulator squirrel1(3);
+  REQUIRE(squirrel1.set(Location{1, 2}, ACORN));
+  REQUIRE(squirrel1.set(Location{2, 2}, SQUL));
+  squirrel1.update();
+  REQUIRE(squirrel1.get_type(Location{1, 2}) == SQUL); // Squirrel ate acorn
+  REQUIRE(squirrel1.get_type(Location{2, 2}) == NONE); // Squirrel moved
+  
+  // Second scenario in Milestone 3
+  Simulator squirrel2(3);
+  REQUIRE(squirrel2.set(Location{0, 2}, SQUL));
+  REQUIRE(squirrel2.set(Location{1, 2}, SQUL));
+  squirrel2.update();
+  REQUIRE(squirrel2.get_type(Location{0, 1}) == SQUL);
+  REQUIRE(squirrel2.get_type(Location{0, 2}) == SQUL);
+  REQUIRE(squirrel2.get_type(Location{1, 2}) == NONE);
+  squirrel2.update();
+  REQUIRE(squirrel2.get_type(Location{0, 0}) == SQUL);
+  REQUIRE(squirrel2.get_type(Location{0, 1}) == SQUL);
+  REQUIRE(squirrel2.get_type(Location{0, 2}) == NONE);
+  
+  // First scenario in Milestone 4
+  Simulator fox1(3);
+  REQUIRE(fox1.set(Location{1, 1}, ACORN));
+  REQUIRE(fox1.set(Location{2, 1}, FOX));
+  REQUIRE(fox1.set(Location{2, 0}, SQUL));
+  fox1.update();
+  REQUIRE(fox1.get_type(Location{1, 0}) == SQUL);
+  REQUIRE(fox1.get_type(Location{2, 0}) == FOX);
+  REQUIRE(fox1.get_type(Location{2, 1}) == NONE);
+  
+  // Second scenario in Milestone 4
+  Simulator fox2(3);
+  REQUIRE(fox2.set(Location{0, 2}, SQUL));
+  REQUIRE(fox2.set(Location{1, 1}, FOX));
+  fox2.update();
+  REQUIRE(fox2.get_type(Location{0, 1}) == FOX);
+  REQUIRE(fox2.get_type(Location{0, 2}) == NONE);
+  REQUIRE(fox2.get_type(Location{1, 1}) == NONE);
+}
+
+// "Why do the acorns win here?" THE ACORNS ALWAYS WIN.
+// Squirrels and foxes can only move in two directions
+// and can't reproduce, so they inevitably die out.
+// Acorns keep growing indefinitely unless they're all
+// eaten by squirrels, which is incredibly rare due to
+// squirrels' frustratingly limited movement.

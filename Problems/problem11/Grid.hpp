@@ -15,7 +15,7 @@ TODO (Milestone 1 of the problem statement)
   4. Simulator.hpp: change "Grid simgrid;" to "Grid<Agent> simgrid;".
 */
 template<typename T>
-class Grid // TODO: make this a template class
+class Grid
 {
 private:
   int size;

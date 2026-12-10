@@ -33,7 +33,43 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
 
 void Simulator::update_acorn(Location loc)
 {
-  // TODO
+  // Get acorn at location
+  // Can't make it an Acorn * because
+  // get_cell returns an Agent *
+  Agent *acn = simgrid.get_cell(loc);
+  
+  // Do flowchart from Canvas
+  // Check if it can't grow
+  if(!acn->can_act()) {
+    // Photosynthesize
+    acn->energize(0);
+    // End update
+    return;
+  }
+  
+  // If it can grow...
+  Location growth_space = loc_from_direction(loc, acn->action());
+  // If growth space not empty
+  int dirs_checked = 0;
+  while(get_type(growth_space) != NONE) {
+    dirs_checked++;
+    
+    // If all directions checked, end
+    if(dirs_checked >= Acorn::MOVES) {
+      return;
+    }
+    
+    // Update growth direction
+    growth_space = loc_from_direction(loc, acn->next_action());
+  }
+
+  // If growth space empty...
+  // Grow new acorn
+  set(growth_space, ACORN);
+  // Pay energy and update growth direction
+  acn->act(); // why are all the method names so confusing
+  // End update
+  return;
 }
 
 void Simulator::update_squirrel(Location loc)
@@ -63,19 +99,63 @@ int Simulator::size() const
 
 AgentType Simulator::get_type(Location loc) const
 {
-  // TODO
-  return NONE;
+  // Get agent at location
+  Agent *agt = simgrid.get_cell(loc);
+  
+  // Special case for nullptr
+  if(agt == nullptr) {
+    return NONE;
+  }
+  
+  // Return agent's type
+  return agt->get_type();
 }
 
 bool Simulator::set(Location loc, AgentType atype)
 {
-  // TODO
-  return false;
+  // If type is NONE or location is occupied, fail
+  if(atype == NONE || get_type(loc) != NONE) {
+    return false;
+  }
+  
+  // Create agent pointer with specified type
+  Agent *agt;
+  // Base class pointer to derived class
+  switch(atype) {
+    case ACORN:
+      agt = new Acorn();
+      break;
+    case SQUL:
+      agt = new Squirrel();
+      break;
+    case FOX:
+      agt = new Fox();
+      break;
+    default: // just in case
+      return false;
+  }
+  
+  // Set cell of grid to created agent
+  simgrid.set_cell(loc, agt);
+  
+  return true;
 }
 
 bool Simulator::done() const
 {
-  // TODO
+  // Iterate through grid
+  for(int i = 0; i < size(); i++) {
+    for(int j = 0; j < size(); j++) {
+      Location l = {i, j};
+      // Make sure there are no squirrels or foxes
+      AgentType at = get_type(l);
+      if(at == SQUL || at == FOX) {
+        return false;
+      }
+    }
+  }
+  
+  // No squirrels or foxes means all empty/acorns
   return true;
 }
 
